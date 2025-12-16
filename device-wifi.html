@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Device WiFi - AgriFlow WaterWise System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="header-left">
+        <i class="fas fa-arrow-left" onclick="goHome()" style="font-size: 1.5rem; color: white; cursor: pointer; margin-right: 1rem;"></i>
+        <div class="logo-section">
+          <img src="AgriFlo logo.jpg" alt="AgriFlow WaterWise System logo" class="logo" />
+          <span class="app-title">Device WiFi Settings</span>
+        </div>
+      </div>
+      <i class="fas fa-bars menu-icon" onclick="toggleMenu()"></i>
+    </header>
+
+    <main class="horizontal-wifi-content">
+      <div class="wifi-grid">
+        <!-- Connection Status Section -->
+        <div class="wifi-section status-section">
+          <h3 class="section-title">Connection Status</h3>
+          <div class="status-display">
+            <i id="wifi-icon" class="fas fa-wifi wifi-status-icon"></i>
+            <div class="status-info">
+              <div id="wifi-status" class="status-text">Connected</div>
+              <div id="current-network" class="network-name">AgriFlow_Network</div>
+              <div id="signal-strength" class="signal-info">Signal: Strong (85%)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Available Networks Section -->
+        <div class="wifi-section networks-section">
+          <h3 class="section-title">Available Networks</h3>
+          <div class="networks-container">
+            <button id="scan-btn" class="scan-button" onclick="scanNetworks()">
+              <i class="fas fa-sync-alt"></i> Scan
+            </button>
+            <div id="networks-list" class="networks-list">
+              <!-- Networks will be populated here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Configuration Section -->
+        <div class="wifi-section manual-section">
+          <h3 class="section-title">Manual Setup</h3>
+          <form id="wifi-form" class="manual-form">
+            <div class="input-group">
+              <label for="network-name">Network Name</label>
+              <input type="text" id="network-name" name="network-name" placeholder="Enter SSID" />
+            </div>
+            <div class="input-group">
+              <label for="password">Password</label>
+              <div class="password-input">
+                <input type="password" id="password" name="password" placeholder="Enter password" />
+                <button type="button" onclick="togglePasswordVisibility()" class="password-toggle">
+                  <i id="password-toggle" class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="connect-button">Connect</button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="nav-item" onclick="navigateTo('schedule')">
+        <i class="fas fa-calendar nav-icon"></i>
+        <div class="nav-label">Schedule</div>
+      </div>
+      <div class="nav-item" onclick="addItem()">
+        <i class="fas fa-plus nav-icon"></i>
+        <div class="nav-label">Add</div>
+      </div>
+      <div class="nav-item" onclick="navigateTo('timer')">
+        <i class="fas fa-clock nav-icon"></i>
+        <div class="nav-label">Timer</div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="overlay" id="overlay" onclick="closeMenu()"></div>
+  <div class="slide-menu" id="slide-menu" aria-label="Navigation Menu">
+    <div class="menu-header">
+      <div class="menu-title">Menu</div>
+      <i class="fas fa-times close-icon" onclick="closeMenu()" aria-label="Close Menu"></i>
+    </div>
+    <div class="menu-content">
+      <div class="menu-item" onclick="navigateTo('logout')">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </div>
+      <div class="menu-item" onclick="navigateTo('device-wifi')">
+        <i class="fas fa-wifi"></i> Device WiFi
+      </div>
+      <div class="menu-item" onclick="navigateTo('sounds')">
+        <i class="fas fa-volume-up"></i> Sounds
+      </div>
+      <div class="menu-item" onclick="navigateTo('privacy-policy')">
+        <i class="fas fa-file-contract"></i> Privacy Policy
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Check if user is logged in
+    window.addEventListener('DOMContentLoaded', function() {
+      const user = localStorage.getItem('agriflow-user');
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+    });
+
+    // Sample networks data
+    const sampleNetworks = [
+      { name: 'AgriFlow_Network', signal: 85, secured: true, connected: true },
+      { name: 'FarmWiFi_5G', signal: 72, secured: true, connected: false },
+      { name: 'GuestNetwork', signal: 58, secured: false, connected: false },
+      { name: 'SmartFarm_IoT', signal: 45, secured: true, connected: false },
+      { name: 'NeighborWiFi', signal: 32, secured: true, connected: false }
+    ];
+
+    let isScanning = false;
+
+    function scanNetworks() {
+      if (isScanning) return;
+      
+      isScanning = true;
+      const scanBtn = document.getElementById('scan-btn');
+      const originalText = scanBtn.innerHTML;
+      
+      scanBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Scanning...';
+      scanBtn.disabled = true;
+      
+      setTimeout(() => {
+        displayNetworks();
+        scanBtn.innerHTML = originalText;
+        scanBtn.disabled = false;
+        isScanning = false;
+      }, 2000);
+    }
+
+    function displayNetworks() {
+      const networksList = document.getElementById('networks-list');
+      networksList.innerHTML = '';
+      
+      sampleNetworks.forEach(network => {
+        const networkItem = document.createElement('div');
+        networkItem.className = `network-item ${network.connected ? 'connected' : ''}`;
+        
+        const signalBars = getSignalBars(network.signal);
+        const lockIcon = network.secured ? '<i class="fas fa-lock"></i>' : '';
+        const connectedBadge = network.connected ? '<span class="connected-badge">●</span>' : '';
+        
+        networkItem.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <span style="font-weight: bold; font-size: 11px;">${network.name}</span>
+              ${lockIcon}
+              ${connectedBadge}
+            </div>
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <span style="font-size: 10px;">${network.signal}%</span>
+              <div class="signal-bars">${signalBars}</div>
+            </div>
+          </div>
+        `;
+        
+        if (!network.connected) {
+          networkItem.onclick = () => connectToNetwork(network);
+        }
+        
+        networksList.appendChild(networkItem);
+      });
+    }
+
+    function getSignalBars(signal) {
+      const bars = Math.ceil(signal / 25);
+      let barsHtml = '';
+      for (let i = 1; i <= 4; i++) {
+        const opacity = i <= bars ? '1' : '0.3';
+        barsHtml += `<div class="signal-bar" style="opacity: ${opacity}"></div>`;
+      }
+      return `<div class="flex items-end space-x-1">${barsHtml}</div>`;
+    }
+
+    function connectToNetwork(network) {
+      if (network.secured) {
+        const password = prompt(`Enter password for ${network.name}:`);
+        if (!password) return;
+      }
+      
+      // Simulate connection process
+      const statusEl = document.getElementById('wifi-status');
+      const currentNetworkEl = document.getElementById('current-network');
+      const signalStrengthEl = document.getElementById('signal-strength');
+      const wifiIcon = document.getElementById('wifi-icon');
+      
+      statusEl.textContent = 'Connecting...';
+      statusEl.className = 'text-lg font-semibold text-yellow-600';
+      wifiIcon.className = 'fas fa-spinner fa-spin text-3xl text-yellow-600';
+      
+      setTimeout(() => {
+        // Update current connection
+        sampleNetworks.forEach(n => n.connected = false);
+        network.connected = true;
+        
+        statusEl.textContent = 'Connected';
+        statusEl.className = 'text-lg font-semibold text-green-600';
+        currentNetworkEl.textContent = network.name;
+        signalStrengthEl.textContent = `Signal: ${getSignalStrength(network.signal)} (${network.signal}%)`;
+        wifiIcon.className = 'fas fa-wifi text-3xl text-green-600';
+        
+        displayNetworks();
+        alert(`Successfully connected to ${network.name}`);
+      }, 3000);
+    }
+
+    function getSignalStrength(signal) {
+      if (signal >= 80) return 'Excellent';
+      if (signal >= 60) return 'Good';
+      if (signal >= 40) return 'Fair';
+      return 'Weak';
+    }
+
+    function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('password');
+      const toggleIcon = document.getElementById('password-toggle');
+      
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.className = 'fas fa-eye-slash';
+      } else {
+        passwordInput.type = 'password';
+        toggleIcon.className = 'fas fa-eye';
+      }
+    }
+
+    // Handle manual WiFi form submission
+    document.getElementById('wifi-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const networkName = document.getElementById('network-name').value;
+      const password = document.getElementById('password').value;
+      
+      if (!networkName) {
+        alert('Please enter a network name');
+        return;
+      }
+      
+      // Simulate manual connection
+      const statusEl = document.getElementById('wifi-status');
+      const currentNetworkEl = document.getElementById('current-network');
+      const wifiIcon = document.getElementById('wifi-icon');
+      
+      statusEl.textContent = 'Connecting...';
+      statusEl.className = 'text-lg font-semibold text-yellow-600';
+      wifiIcon.className = 'fas fa-spinner fa-spin text-3xl text-yellow-600';
+      
+      setTimeout(() => {
+        statusEl.textContent = 'Connected';
+        statusEl.className = 'text-lg font-semibold text-green-600';
+        currentNetworkEl.textContent = networkName;
+        wifiIcon.className = 'fas fa-wifi text-3xl text-green-600';
+        
+        document.getElementById('wifi-form').reset();
+        alert(`Successfully connected to ${networkName}`);
+      }, 3000);
+    });
+
+    // Initialize the page
+    window.addEventListener('DOMContentLoaded', function() {
+      displayNetworks();
+    });
+
+    function goHome() {
+      window.location.href = 'index.html';
+    }
+
+    function addItem() {
+      alert('Add item button clicked!');
+    }
+  </script>
+
+  <style>
+    /* Horizontal WiFi Layout Styles */
+    .horizontal-wifi-content {
+      padding: 15px;
+      height: calc(100vh - 140px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wifi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      flex: 1;
+      height: 100%;
+    }
+
+    .wifi-section {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .status-section {
+      background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);
+      color: white;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .status-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .wifi-status-icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    .status-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .status-text {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .network-name {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .signal-info {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .networks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .scan-button {
+      background: linear-gradient(45deg, #007bff, #0056b3);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .scan-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+    }
+
+    .networks-list {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 200px;
+    }
+
+    .network-item {
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 11px;
+    }
+
+    .network-item:hover {
+      background: #f0f0f0;
+    }
+
+    .network-item.connected {
+      background: #e8f5e8;
+      border-color: #4caf50;
+    }
+
+    .manual-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .input-group label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .input-group input {
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .password-input {
+      position: relative;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #666;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .connect-button {
+      background: linear-gradient(45deg, #28a745, #20c997);
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .connect-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+    }
+
+    .signal-bar {
+      width: 2px;
+      background-color: #22c55e;
+      border-radius: 1px;
+    }
+    
+    .signal-bar:nth-child(1) { height: 3px; }
+    .signal-bar:nth-child(2) { height: 6px; }
+    .signal-bar:nth-child(3) { height: 9px; }
+    .signal-bar:nth-child(4) { height: 12px; }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+      .wifi-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(3, 1fr);
+      }
+    }
+  </style>
+</body>
+</html>

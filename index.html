@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AgriFlow WaterWise System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="animated-background"></div>
+  <div class="app-container">
+    <header class="header">
+
+    
+      <div class="logo-section">
+        <img
+          src="AgriFlo logo.jpg"
+          alt="AgriFlow WaterWise System logo"
+          class="logo"
+        />
+        <span class="app-title">AgriFlow WaterWise System</span>
+      </div>
+      <i class="fas fa-bars menu-icon" onclick="toggleMenu()"></i>
+    </header>
+
+    <main class="content">
+      <div class="main-content-wrapper">
+        <div class="left-content">
+          <div class="metric-cards-container">
+            <div class="metric-card">
+              <div class="metric-title">Temperature</div>
+              <div class="metric-value">
+                <span id="temp-value">25</span>
+                <span class="metric-unit">°C</span>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Water Level</div>
+              <div class="metric-value">
+                <span id="water-value">75</span>
+                <span class="metric-unit">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-switch">
+            <button id="mode-button" class="mode-button" onclick="toggleMode()">Mode: Off</button>
+            <div id="status-display" class="status-display">
+              <span id="current-mode">System is currently off</span>
+            </div>
+          </div>
+        </div>
+        <div class="right-content" id="settings-container" style="display: none;">
+          <div class="settings-header">
+            <button class="close-settings-btn" onclick="closeSettings()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="settings-content" id="settings-content"></div>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="nav-item" onclick="navigateTo('schedule')">
+        <i class="fas fa-calendar nav-icon"></i>
+        <div class="nav-label">Schedule</div>
+      </div>
+      <div class="nav-item add-item-container" onclick="addItem()">
+        <div class="add-button-card">
+          <i class="fas fa-plus nav-icon"></i>
+          
+        </div>
+      </div>
+      <div class="nav-item" onclick="navigateTo('timer')">
+        <i class="fas fa-clock nav-icon"></i>
+        <div class="nav-label">Timer</div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="overlay" id="overlay" onclick="closeMenu()"></div>
+  <div class="slide-menu" id="slide-menu" aria-label="Navigation Menu">
+    <div class="menu-header">
+      <div class="menu-title">Menu</div>
+      <i class="fas fa-times close-icon" onclick="closeMenu()" aria-label="Close Menu"></i>
+    </div>
+    <div class="menu-content">
+      <div class="menu-item" onclick="navigateTo('logout')">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </div>
+      
+      <div class="settings-section">
+        <div class="settings-header" onclick="toggleSettings()">
+          <i class="fas fa-cog"></i>
+          <span>Settings</span>
+          <i class="fas fa-chevron-down settings-arrow"></i>
+        </div>
+        <div class="settings-dropdown">
+          <div class="settings-item" onclick="navigateTo('device-wifi')">
+            <i class="fas fa-wifi"></i>
+            <span>WiFi Settings</span>
+          </div>
+          <div class="settings-item" onclick="navigateTo('sounds')">
+            <i class="fas fa-volume-up"></i>
+            <span>Sound Settings</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="menu-item" onclick="navigateTo('privacy-policy')">
+        <i class="fas fa-file-contract"></i> Privacy Policy
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+
+
+  <script src="script.js"></script>
+  <script>
+    // Check if user is logged in
+    window.addEventListener('DOMContentLoaded', function() {
+        // Optionally, show a welcome message if user data exists
+        const user = localStorage.getItem('agriflow-user');
+        if (user) {
+          const userData = JSON.parse(user);
+          console.log('Welcome back,', userData.name);
+        }
+    });
+  </script>
+</body>
+</html>

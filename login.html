@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Login - AgriFlow WaterWise System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="animated-background"></div>
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <img src="AgriFlo logo.jpg" alt="AgriFlow WaterWise System logo" class="login-logo" />
+        <h1 class="login-title">AgriFlow WaterWise System</h1>
+        <p class="login-subtitle">Welcome back! Please sign in to continue</p>
+      </div>
+
+      <div class="login-form">
+        <div class="input-group">
+          <label for="email" class="input-label">
+            <i class="fas fa-envelope"></i>
+            Email Address
+          </label>
+          <div class="email-input-container">
+            <input 
+              type="email" 
+              id="email" 
+              class="login-input email-input" 
+              placeholder="Enter your email address"
+              autocomplete="email"
+              required
+            />
+            <div class="email-dropdown">
+              <button type="button" class="dropdown-btn" onclick="toggleEmailDropdown()">
+                <i class="fas fa-chevron-down"></i>
+              </button>
+              <div class="dropdown-menu" id="emailDropdown">
+                <div class="dropdown-item" onclick="selectEmail('john.farmer@agriflow.com')">
+                  <div class="dropdown-avatar">
+                    <i class="fas fa-user"></i>
+                  </div>
+                  <div class="dropdown-info">
+                    <div class="dropdown-name">John Farmer</div>
+                    <div class="dropdown-email">john.farmer@agriflow.com</div>
+                  </div>
+                </div>
+                <div class="dropdown-item" onclick="selectEmail('sarah.green@agriflow.com')">
+                  <div class="dropdown-avatar">
+                    <i class="fas fa-user"></i>
+                  </div>
+                  <div class="dropdown-info">
+                    <div class="dropdown-name">Sarah Green</div>
+                    <div class="dropdown-email">sarah.green@agriflow.com</div>
+                  </div>
+                </div>
+                <div class="dropdown-item" onclick="selectEmail('mike.johnson@agriflow.com')">
+                  <div class="dropdown-avatar">
+                    <i class="fas fa-user"></i>
+                  </div>
+                  <div class="dropdown-info">
+                    <div class="dropdown-name">Mike Johnson</div>
+                    <div class="dropdown-email">mike.johnson@agriflow.com</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="password" class="input-label">
+            <i class="fas fa-lock"></i>
+            Password
+          </label>
+          <input 
+            type="password" 
+            id="password" 
+            class="login-input" 
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <div class="login-options">
+          <label class="remember-me">
+            <input type="checkbox" id="remember" />
+            <span class="checkmark"></span>
+            Remember me
+          </label>
+          <a href="#" class="forgot-password">Forgot Password?</a>
+        </div>
+
+        <button type="button" class="login-btn" onclick="handleLogin()">
+          <i class="fas fa-sign-in-alt"></i>
+          Sign In
+        </button>
+
+        <div class="divider">
+          <span>or continue with</span>
+        </div>
+
+        <div class="social-login">
+          <button type="button" class="social-btn google-btn" onclick="loginWithGoogle()">
+            <i class="fab fa-google"></i>
+            Google
+          </button>
+          <button type="button" class="social-btn microsoft-btn" onclick="loginWithMicrosoft()">
+            <i class="fab fa-microsoft"></i>
+            Microsoft
+          </button>
+        </div>
+
+        <div class="signup-link">
+          Don't have an account? <a href="#" onclick="showSignup()">Sign up here</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Login functionality
+    function handleLogin() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+      }
+
+      if (!isValidEmail(email)) {
+        showNotification('Please enter a valid email address', 'error');
+        return;
+      }
+
+      // Simulate login process
+      showNotification('Signing in...', 'info');
+      
+      setTimeout(() => {
+        // Store login session
+        localStorage.setItem('agriflow-user', JSON.stringify({
+          email: email,
+          name: extractNameFromEmail(email),
+          loginTime: new Date().toISOString()
+        }));
+
+        showNotification('Login successful! Redirecting...', 'success');
+        
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 1500);
+      }, 1000);
+    }
+
+    // Quick login with email click
+    function quickLogin(email) {
+      showNotification('Signing in...', 'info');
+      
+      setTimeout(() => {
+        // Store login session
+        localStorage.setItem('agriflow-user', JSON.stringify({
+          email: email,
+          name: extractNameFromEmail(email),
+          loginTime: new Date().toISOString()
+        }));
+
+        showNotification('Login successful! Redirecting...', 'success');
+        
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 1500);
+      }, 800);
+    }
+
+    // Social login functions
+    function loginWithGoogle() {
+      showNotification('Redirecting to Google...', 'info');
+      setTimeout(() => {
+        quickLogin('user@gmail.com');
+      }, 1000);
+    }
+
+    function loginWithMicrosoft() {
+      showNotification('Redirecting to Microsoft...', 'info');
+      setTimeout(() => {
+        quickLogin('user@outlook.com');
+      }, 1000);
+    }
+
+    // Utility functions
+    function isValidEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
+
+    function extractNameFromEmail(email) {
+      const name = email.split('@')[0];
+      return name.split('.').map(part => 
+        part.charAt(0).toUpperCase() + part.slice(1)
+      ).join(' ');
+    }
+
+    function showSignup() {
+      showNotification('Signup feature coming soon!', 'info');
+    }
+
+    // Notification system
+    function showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.className = `notification notification-${type}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+
+      setTimeout(() => {
+        notification.classList.add('show');
+      }, 100);
+
+      setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 3000);
+    }
+
+    // Enter key support
+    document.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        handleLogin();
+      }
+    });
+
+    // Check if already logged in
+    window.addEventListener('DOMContentLoaded', function() {
+      const user = localStorage.getItem('agriflow-user');
+      if (user) {
+        const userData = JSON.parse(user);
+        const loginTime = new Date(userData.loginTime);
+        const now = new Date();
+        const hoursDiff = (now - loginTime) / (1000 * 60 * 60);
+
+        // Auto-redirect if logged in within last 24 hours
+        if (hoursDiff < 24) {
+          showNotification('Welcome back! Redirecting...', 'success');
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 1500);
+        }
+      }
+    });
+  </script>
+
+  <style>
+    /* Login Page Styles */
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .login-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: 100%;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .login-logo {
+      width: 80px;
+      height: 80px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .login-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0 0 8px 0;
+    }
+
+    .login-subtitle {
+      font-size: 16px;
+      color: #64748b;
+      margin: 0;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .input-label i {
+      color: #6b7280;
+    }
+
+    .email-input-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .login-input {
+      padding: 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: white;
+      width: 100%;
+    }
+
+    .email-input {
+      padding-right: 50px;
+    }
+
+    .login-input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .email-dropdown {
+      position: absolute;
+      right: 0;
+      top: 0;
+      height: 100%;
+    }
+
+    .dropdown-btn {
+      height: 100%;
+      width: 48px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      border-radius: 0 12px 12px 0;
+      transition: all 0.3s ease;
+    }
+
+    .dropdown-btn:hover {
+      background: #f8fafc;
+      color: #4f46e5;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: -300px;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      display: none;
+      margin-top: 4px;
+    }
+
+    .dropdown-menu.show {
+      display: block;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      gap: 12px;
+    }
+
+    .dropdown-item:hover {
+      background: #f8fafc;
+    }
+
+    .dropdown-item:first-child {
+      border-radius: 12px 12px 0 0;
+    }
+
+    .dropdown-item:last-child {
+      border-radius: 0 0 12px 12px;
+    }
+
+    .dropdown-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+    }
+
+    .dropdown-info {
+      flex: 1;
+    }
+
+    .dropdown-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 2px;
+    }
+
+    .dropdown-email {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .login-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .remember-me input {
+      margin: 0;
+    }
+
+    .forgot-password {
+      font-size: 14px;
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .forgot-password:hover {
+      text-decoration: underline;
+    }
+
+    .login-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+    }
+
+    .divider {
+      text-align: center;
+      position: relative;
+      margin: 20px 0;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #e2e8f0;
+    }
+
+    .divider span {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 0 16px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .social-login {
+      display: flex;
+      gap: 12px;
+    }
+
+    .social-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .google-btn:hover {
+      border-color: #ea4335;
+      color: #ea4335;
+    }
+
+    .microsoft-btn:hover {
+      border-color: #0078d4;
+      color: #0078d4;
+    }
+
+    .signup-link {
+      text-align: center;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .signup-link a {
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .signup-link a:hover {
+      text-decoration: underline;
+    }
+
+
+    /* Notifications */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      color: white;
+      font-weight: 600;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    .notification-error {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    .notification-info {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .login-container {
+        padding: 20px;
+      }
+
+      .login-card {
+        padding: 30px 20px;
+      }
+
+      .social-login {
+        flex-direction: column;
+      }
+
+      .dropdown-menu {
+        left: -250px;
+      }
+    }
+  </style>
+</body>
+</html>

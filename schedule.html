@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schedule - AgriFlow WaterWise System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="header-left">
+        <i class="fas fa-arrow-left" onclick="goHome()" style="font-size: 1.5rem; color: white; cursor: pointer; margin-right: 1rem;"></i>
+        <div class="logo-section">
+          <img src="AgriFlo logo.jpg" alt="AgriFlow WaterWise System logo" class="logo" />
+          <span class="app-title">Schedule</span>
+        </div>
+      </div>
+      <i class="fas fa-bars menu-icon" onclick="toggleMenu()"></i>
+    </header>
+
+    <main class="content">
+      <h2 class="metric-title">Irrigation Schedule</h2>
+      <form id="schedule-form" class="w-full max-w-md mx-auto mt-6">
+        <div class="mb-4">
+          <label for="interval" class="block text-gray-700 font-bold mb-2">Interval:</label>
+          <div class="flex gap-2">
+            <input type="number" id="interval" name="interval" min="1" class="flex-1 border rounded px-3 py-2" required />
+            <select id="interval-unit" name="interval-unit" class="border rounded px-3 py-2">
+              <option value="seconds">Seconds</option>
+              <option value="minutes" selected>Minutes</option>
+              <option value="days">Days</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label for="execution-time" class="block text-gray-700 font-bold mb-2">Execution Time:</label>
+          <div class="flex gap-2">
+            <input type="number" id="execution-time" name="execution-time" min="1" class="flex-1 border rounded px-3 py-2" required />
+            <select id="execution-unit" name="execution-unit" class="border rounded px-3 py-2">
+              <option value="seconds">Seconds</option>
+              <option value="minutes" selected>Minutes</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="mode-button w-full">Set Schedule</button>
+      </form>
+      <div id="schedule-message" class="mt-4 text-center font-bold"></div>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="nav-item" onclick="navigateTo('schedule')">
+        <i class="fas fa-calendar nav-icon"></i>
+        <div class="nav-label">Schedule</div>
+      </div>
+      <div class="nav-item" onclick="addItem()">
+        <i class="fas fa-plus nav-icon"></i>
+        <div class="nav-label">Add</div>
+      </div>
+      <div class="nav-item" onclick="navigateTo('timer')">
+        <i class="fas fa-clock nav-icon"></i>
+        <div class="nav-label">Timer</div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="overlay" id="overlay" onclick="closeMenu()"></div>
+  <div class="slide-menu" id="slide-menu" aria-label="Navigation Menu">
+    <div class="menu-header">
+      <div class="menu-title">Menu</div>
+      <i class="fas fa-times close-icon" onclick="closeMenu()" aria-label="Close Menu"></i>
+    </div>
+    <div class="menu-content">
+      <div class="menu-item" onclick="navigateTo('device-wifi')">
+        <i class="fas fa-wifi"></i> Device WiFi
+      </div>
+      <div class="menu-item" onclick="navigateTo('sounds')">
+        <i class="fas fa-volume-up"></i> Sounds
+      </div>
+      <div class="menu-item" onclick="navigateTo('privacy-policy')">
+        <i class="fas fa-file-contract"></i> Privacy Policy
+      </div>
+      <div class="menu-item" onclick="navigateTo('account')">
+        <i class="fas fa-user"></i> Account
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const scheduleForm = document.getElementById('schedule-form');
+    const scheduleMessage = document.getElementById('schedule-message');
+
+    scheduleForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const interval = scheduleForm.interval.value;
+      const intervalUnit = scheduleForm['interval-unit'].value;
+      const executionTime = scheduleForm['execution-time'].value;
+      const executionUnit = scheduleForm['execution-unit'].value;
+
+      // Show a confirmation message with interval and execution time
+      scheduleMessage.textContent = `Scheduled irrigation with interval of ${interval} ${intervalUnit} and execution time of ${executionTime} ${executionUnit}.`;
+      scheduleForm.reset();
+    });
+
+    // Navigation function
+    function goHome() {
+      window.location.href = 'index.html';
+    }
+
+    function addItem() {
+      alert('Add item button clicked!');
+    }
+  </script>
+</body>
+</html>
